@@ -1,26 +1,30 @@
 import { useState, useMemo, useEffect } from 'react';
 import { Modal } from '../Modal';
 import { PackageForm } from '../PackageForm';
+import { useLanguage } from '../../contexts/LanguageContext';
 
-const packagesData = [
-  { id: 1, name: 'Gói Bạc', code: 'GOI001', price: 1000000, value: 1100000, description: 'Tặng thêm 100.000đ', status: 'active' },
-  { id: 2, name: 'Gói Vàng', code: 'GOI002', price: 2000000, value: 2300000, description: 'Tặng thêm 300.000đ', status: 'active' },
-  { id: 3, name: 'Gói Bạch Kim', code: 'GOI003', price: 5000000, value: 6000000, description: 'Tặng thêm 1.000.000đ', status: 'active' },
-  { id: 4, name: 'Gói Kim Cương', code: 'GOI004', price: 10000000, value: 12500000, description: 'Tặng thêm 2.500.000đ', status: 'active' },
-  { id: 5, name: 'Gói dùng thử', code: 'GOI005', price: 500000, value: 500000, description: 'Không áp dụng khuyến mãi', status: 'inactive' },
+const createPackagesData = (t, language) => [
+  { id: 1, name: t('packages.data.silver'), code: 'GOI001', price: language === 'jp' ? 10000 : 1600000, value: language === 'jp' ? 11000 : 1760000, description: t('packages.data.bonus', { amount: language === 'jp' ? '1,000円' : '160,000₫' }), status: 'active' },
+  { id: 2, name: t('packages.data.gold'), code: 'GOI002', price: language === 'jp' ? 20000 : 3200000, value: language === 'jp' ? 23000 : 3680000, description: t('packages.data.bonus', { amount: language === 'jp' ? '3,000円' : '480,000₫' }), status: 'active' },
+  { id: 3, name: t('packages.data.platinum'), code: 'GOI003', price: language === 'jp' ? 50000 : 8000000, value: language === 'jp' ? 60000 : 9600000, description: t('packages.data.bonus', { amount: language === 'jp' ? '10,000円' : '1,600,000₫' }), status: 'active' },
+  { id: 4, name: t('packages.data.diamond'), code: 'GOI004', price: language === 'jp' ? 100000 : 16000000, value: language === 'jp' ? 125000 : 20000000, description: t('packages.data.bonus', { amount: language === 'jp' ? '25,000円' : '4,000,000₫' }), status: 'active' },
+  { id: 5, name: t('packages.data.trial'), code: 'GOI005', price: language === 'jp' ? 5000 : 800000, value: language === 'jp' ? 5000 : 800000, description: t('packages.data.noBonus'), status: 'inactive' },
 ];
 
-
 export const Packages = () => {
-    const [packages, setPackages] = useState(packagesData);
+    const { t, language, formatCurrency } = useLanguage();
+    const [packages, setPackages] = useState(() => createPackagesData(t, language));
     const [searchTerm, setSearchTerm] = useState('');
     const [sortBy, setSortBy] = useState('price_asc');
     const [currentPage, setCurrentPage] = useState(1);
-    const [itemsPerPage, setItemsPerPage] = useState(10);
     
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [modalMode, setModalMode] = useState('add'); // 'add', 'edit', 'delete'
+    const [modalMode, setModalMode] = useState('add');
     const [selectedPackage, setSelectedPackage] = useState(null);
+
+    useEffect(() => {
+        setPackages(createPackagesData(t, language));
+    }, [t, language]);
 
     const filteredAndSortedPackages = useMemo(() => {
         let result = packages
@@ -28,13 +32,16 @@ export const Packages = () => {
 
         const [key, order] = sortBy.split('_');
         result.sort((a, b) => {
-            if (a[key] < b[key]) return order === 'asc' ? -1 : 1;
-            if (a[key] > b[key]) return order === 'asc' ? 1 : -1;
+            const valA = typeof a[key] === 'string' ? a[key].toLowerCase() : a[key];
+            const valB = typeof b[key] === 'string' ? b[key].toLowerCase() : b[key];
+            if (valA < valB) return order === 'asc' ? -1 : 1;
+            if (valA > valB) return order === 'asc' ? 1 : -1;
             return 0;
         });
         return result;
     }, [packages, searchTerm, sortBy]);
 
+    const itemsPerPage = 10;
     const paginatedPackages = useMemo(() => {
         const startIndex = (currentPage - 1) * itemsPerPage;
         return filteredAndSortedPackages.slice(startIndex, startIndex + itemsPerPage);
@@ -80,14 +87,11 @@ export const Packages = () => {
       }
     }, [isModalOpen]);
 
-    const formatCurrency = (value) => {
-        return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value);
-    };
 
     return (
         <>
             <div className="page-header">
-                <h2>Quản lý nạp tiền theo gói</h2>
+                <h2>{t('packages.title')}</h2>
             </div>
             <div className="page-container">
                 <div className="toolbar">
@@ -97,26 +101,26 @@ export const Packages = () => {
                             <input
                                 type="text"
                                 className="search-input"
-                                placeholder="Tìm kiếm gói..."
+                                placeholder={t('packages.searchPlaceholder')}
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                             />
                         </div>
                          <select className="filter-select" value={sortBy} onChange={e => setSortBy(e.target.value)}>
-                            <option value="name_asc">Sắp xếp theo tên A-Z</option>
-                            <option value="name_desc">Sắp xếp theo tên Z-A</option>
-                            <option value="price_desc">Giá cao đến thấp</option>
-                            <option value="price_asc">Giá thấp đến cao</option>
+                            <option value="name_asc">{t('packages.sortNameAsc')}</option>
+                            <option value="name_desc">{t('packages.sortNameDesc')}</option>
+                            <option value="price_desc">{t('packages.sortPriceDesc')}</option>
+                            <option value="price_asc">{t('packages.sortPriceAsc')}</option>
                         </select>
                     </div>
                     <div className="toolbar-right">
                         <button className="action-button secondary">
                             <span className="material-symbols-outlined">download</span>
-                            Xuất CSV
+                            {t('common.exportCsv')}
                         </button>
                         <button className="action-button primary" onClick={() => handleOpenModal('add')}>
                              <span className="material-symbols-outlined">add</span>
-                            Thêm gói
+                            {t('packages.addPackage')}
                         </button>
                     </div>
                 </div>
@@ -125,12 +129,12 @@ export const Packages = () => {
                     <table className="employee-table">
                         <thead>
                             <tr>
-                                <th>Tên gói</th>
-                                <th>Giá tiền</th>
-                                <th>Giá trị thực nhận</th>
-                                <th>Mô tả</th>
-                                <th>Trạng thái</th>
-                                <th>Hành động</th>
+                                <th>{t('packages.table.packageName')}</th>
+                                <th>{t('packages.table.price')}</th>
+                                <th>{t('packages.table.value')}</th>
+                                <th>{t('packages.table.description')}</th>
+                                <th>{t('packages.table.status')}</th>
+                                <th>{t('packages.table.actions')}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -147,14 +151,14 @@ export const Packages = () => {
                                     <td>{pkg.description}</td>
                                     <td>
                                         <span className={`status-badge ${pkg.status}`}>
-                                            {pkg.status === 'active' ? 'Hoạt động' : 'Không hoạt động'}
+                                            {t(`status.${pkg.status}`)}
                                         </span>
                                     </td>
                                     <td className="table-actions">
-                                        <button onClick={() => handleOpenModal('edit', pkg)} aria-label={`Sửa ${pkg.name}`}>
+                                        <button onClick={() => handleOpenModal('edit', pkg)} aria-label={t('aria.edit', { name: pkg.name })}>
                                             <span className="material-symbols-outlined">edit</span>
                                         </button>
-                                        <button className="delete" onClick={() => handleOpenModal('delete', pkg)} aria-label={`Xóa ${pkg.name}`}>
+                                        <button className="delete" onClick={() => handleOpenModal('delete', pkg)} aria-label={t('aria.delete', { name: pkg.name })}>
                                             <span className="material-symbols-outlined">delete</span>
                                         </button>
                                     </td>
@@ -166,14 +170,17 @@ export const Packages = () => {
 
                 <div className="pagination-controls">
                     <div className="pagination-summary">
-                        Hiển thị {paginatedPackages.length > 0 ? (currentPage - 1) * itemsPerPage + 1 : 0}-
-                        {Math.min(currentPage * itemsPerPage, filteredAndSortedPackages.length)} trên {filteredAndSortedPackages.length}
+                        {t('pagination.summary', {
+                            total: filteredAndSortedPackages.length,
+                            start: paginatedPackages.length > 0 ? (currentPage - 1) * itemsPerPage + 1 : 0,
+                            end: Math.min(currentPage * itemsPerPage, filteredAndSortedPackages.length)
+                        })}
                     </div>
                     <div className="pagination-nav">
-                        <button onClick={() => setCurrentPage(1)} disabled={currentPage === 1}>« Đầu</button>
-                        <button onClick={() => setCurrentPage(p => Math.max(1, p - 1))} disabled={currentPage === 1}>‹ Trước</button>
-                         <button onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))} disabled={currentPage === totalPages}>Sau ›</button>
-                         <button onClick={() => setCurrentPage(totalPages)} disabled={currentPage === totalPages}>Cuối »</button>
+                        <button onClick={() => setCurrentPage(1)} disabled={currentPage === 1}>« {t('pagination.first')}</button>
+                        <button onClick={() => setCurrentPage(p => Math.max(1, p - 1))} disabled={currentPage === 1}>‹ {t('pagination.prev')}</button>
+                         <button onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))} disabled={currentPage === totalPages}>{t('pagination.next')} ›</button>
+                         <button onClick={() => setCurrentPage(totalPages)} disabled={currentPage === totalPages}>{t('pagination.last')} »</button>
                     </div>
                 </div>
             </div>
@@ -183,8 +190,8 @@ export const Packages = () => {
                     isOpen={isModalOpen} 
                     onClose={handleCloseModal}
                     title={
-                        modalMode === 'add' ? 'Thêm gói nạp tiền' :
-                        modalMode === 'edit' ? 'Chỉnh sửa gói nạp tiền' : 'Xác nhận xóa'
+                        modalMode === 'add' ? t('packages.modal.addTitle') :
+                        modalMode === 'edit' ? t('packages.modal.editTitle') : t('packages.modal.deleteTitle')
                     }
                  >
                     {modalMode === 'add' || modalMode === 'edit' ? (
@@ -195,10 +202,10 @@ export const Packages = () => {
                         />
                     ) : (
                         <div className="confirm-delete">
-                            <p>Bạn có chắc chắn muốn xóa gói <strong>{selectedPackage?.name}</strong>? Hành động này không thể hoàn tác.</p>
+                            <p>{t('packages.modal.deleteConfirm', { name: selectedPackage?.name })}</p>
                             <div className="modal-footer">
-                                <button className="action-button secondary" onClick={handleCloseModal}>Hủy</button>
-                                <button className="action-button primary" style={{backgroundColor: 'var(--red)'}} onClick={handleDeletePackage}>Xóa</button>
+                                <button className="action-button secondary" onClick={handleCloseModal}>{t('common.cancel')}</button>
+                                <button className="action-button primary" style={{backgroundColor: 'var(--red)'}} onClick={handleDeletePackage}>{t('common.delete')}</button>
                             </div>
                         </div>
                     )}

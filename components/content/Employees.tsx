@@ -1,43 +1,55 @@
 import { useState, useMemo, useEffect } from 'react';
 import { Modal } from '../Modal';
 import { EmployeeForm } from '../EmployeeForm';
+import { useLanguage } from '../../contexts/LanguageContext';
 
-const employeesData = [
-  { id: 1, name: 'Nguyễn Văn An', avatar: 'https://i.pravatar.cc/150?u=1', code: 'NV001', email: 'an.nguyen@example.com', phone: '0901234567', role: 'Quản trị viên', status: 'active', joinDate: '2023-08-15' },
-  { id: 2, name: 'Trần Thị Bích', avatar: 'https://i.pravatar.cc/150?u=2', code: 'NV002', email: 'bich.tran@example.com', phone: '0912345678', role: 'Therapist', status: 'active', joinDate: '2022-11-20' },
-  { id: 3, name: 'Lê Minh Cường', avatar: 'https://i.pravatar.cc/150?u=3', code: 'NV003', email: 'cuong.le@example.com', phone: '0987654321', role: 'Therapist', status: 'inactive', joinDate: '2023-01-10' },
-  { id: 4, name: 'Phạm Thị Dung', avatar: 'https://i.pravatar.cc/150?u=4', code: 'NV004', email: 'dung.pham@example.com', phone: '0934567890', role: 'Lễ tân', status: 'active', joinDate: '2024-02-01' },
-  { id: 5, name: 'Hoàng Văn Em', avatar: 'https://i.pravatar.cc/150?u=5', code: 'NV005', email: 'em.hoang@example.com', phone: '0945678901', role: 'Therapist', status: 'active', joinDate: '2021-05-18' },
+const createEmployeesData = (t) => [
+  { id: 1, name: 'Tanaka Taro', avatar: 'https://i.pravatar.cc/150?u=1', code: 'NV001', email: 'tanaka.taro@example.com', phone: '090-1234-5678', roleKey: 'admin', status: 'active', joinDate: '2023-08-15' },
+  { id: 2, name: 'Sato Hanako', avatar: 'https://i.pravatar.cc/150?u=2', code: 'NV002', email: 'sato.hanako@example.com', phone: '090-2345-6789', roleKey: 'therapist', status: 'active', joinDate: '2022-11-20' },
+  { id: 3, name: 'Suzuki Ichiro', avatar: 'https://i.pravatar.cc/150?u=3', code: 'NV003', email: 'suzuki.ichiro@example.com', phone: '080-3456-7890', roleKey: 'therapist', status: 'inactive', joinDate: '2023-01-10' },
+  { id: 4, name: 'Takahashi Misaki', avatar: 'https://i.pravatar.cc/150?u=4', code: 'NV004', email: 'takahashi.misaki@example.com', phone: '070-4567-8901', roleKey: 'receptionist', status: 'active', joinDate: '2024-02-01' },
+  { id: 5, name: 'Watanabe Kenta', avatar: 'https://i.pravatar.cc/150?u=5', code: 'NV005', email: 'watanabe.kenta@example.com', phone: '090-5678-9012', roleKey: 'therapist', status: 'active', joinDate: '2021-05-18' },
 ];
 
 export const Employees = () => {
-    const [employees, setEmployees] = useState(employeesData);
+    const { t } = useLanguage();
+    const [employees, setEmployees] = useState(() => createEmployeesData(t));
     const [searchTerm, setSearchTerm] = useState('');
     const [roleFilter, setRoleFilter] = useState('all');
     const [sortBy, setSortBy] = useState('name_asc');
     const [currentPage, setCurrentPage] = useState(1);
-    const [itemsPerPage, setItemsPerPage] = useState(10);
     
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [modalMode, setModalMode] = useState('add'); // 'add', 'edit', 'delete'
     const [selectedEmployee, setSelectedEmployee] = useState(null);
 
-    const roles = ['Quản trị viên', 'Therapist', 'Lễ tân'];
+    const roleOptions = [
+        { key: 'admin', label: t('roles.admin') },
+        { key: 'therapist', label: t('roles.therapist') },
+        { key: 'receptionist', label: t('roles.receptionist') }
+    ];
+    
+    useEffect(() => {
+        setEmployees(createEmployeesData(t));
+    }, [t]);
 
     const filteredAndSortedEmployees = useMemo(() => {
         let result = employees
             .filter(emp => emp.name.toLowerCase().includes(searchTerm.toLowerCase()))
-            .filter(emp => roleFilter === 'all' || emp.role === roleFilter);
+            .filter(emp => roleFilter === 'all' || emp.roleKey === roleFilter);
 
         const [key, order] = sortBy.split('_');
         result.sort((a, b) => {
-            if (a[key] < b[key]) return order === 'asc' ? -1 : 1;
-            if (a[key] > b[key]) return order === 'asc' ? 1 : -1;
+            const valA = a[key]?.toLowerCase() || '';
+            const valB = b[key]?.toLowerCase() || '';
+            if (valA < valB) return order === 'asc' ? -1 : 1;
+            if (valA > valB) return order === 'asc' ? 1 : -1;
             return 0;
         });
         return result;
     }, [employees, searchTerm, roleFilter, sortBy]);
 
+    const itemsPerPage = 10;
     const paginatedEmployees = useMemo(() => {
         const startIndex = (currentPage - 1) * itemsPerPage;
         return filteredAndSortedEmployees.slice(startIndex, startIndex + itemsPerPage);
@@ -60,7 +72,7 @@ export const Employees = () => {
         if (modalMode === 'add') {
             const newEmployee = { 
                 ...employeeData, 
-                id: Date.now(), // simple id generation
+                id: Date.now(),
                 code: `NV${String(employees.length + 1).padStart(3, '0')}`,
                 avatar: `https://i.pravatar.cc/150?u=${Date.now()}`,
                 joinDate: new Date().toISOString().split('T')[0]
@@ -89,7 +101,7 @@ export const Employees = () => {
     return (
         <>
             <div className="page-header">
-                <h2>Quản lý nhân viên</h2>
+                <h2>{t('employees.title')}</h2>
             </div>
             <div className="page-container">
                 <div className="toolbar">
@@ -99,30 +111,30 @@ export const Employees = () => {
                             <input
                                 type="text"
                                 className="search-input"
-                                placeholder="Tìm kiếm nhân viên..."
+                                placeholder={t('employees.searchPlaceholder')}
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                             />
                         </div>
                         <select className="filter-select" value={roleFilter} onChange={e => setRoleFilter(e.target.value)}>
-                            <option value="all">Tất cả vai trò</option>
-                            {roles.map(role => <option key={role} value={role}>{role}</option>)}
+                            <option value="all">{t('employees.allRoles')}</option>
+                            {roleOptions.map(role => <option key={role.key} value={role.key}>{role.label}</option>)}
                         </select>
                          <select className="filter-select" value={sortBy} onChange={e => setSortBy(e.target.value)}>
-                            <option value="name_asc">Sắp xếp theo tên A-Z</option>
-                            <option value="name_desc">Sắp xếp theo tên Z-A</option>
-                            <option value="joinDate_desc">Mới nhất</option>
-                             <option value="joinDate_asc">Cũ nhất</option>
+                            <option value="name_asc">{t('employees.sortNameAsc')}</option>
+                            <option value="name_desc">{t('employees.sortNameDesc')}</option>
+                            <option value="joinDate_desc">{t('employees.sortNewest')}</option>
+                            <option value="joinDate_asc">{t('employees.sortOldest')}</option>
                         </select>
                     </div>
                     <div className="toolbar-right">
                         <button className="action-button secondary">
                             <span className="material-symbols-outlined">download</span>
-                            Xuất CSV
+                            {t('common.exportCsv')}
                         </button>
                         <button className="action-button primary" onClick={() => handleOpenModal('add')}>
                              <span className="material-symbols-outlined">add</span>
-                            Thêm nhân viên
+                            {t('employees.addEmployee')}
                         </button>
                     </div>
                 </div>
@@ -131,11 +143,11 @@ export const Employees = () => {
                     <table className="employee-table">
                         <thead>
                             <tr>
-                                <th>Tên nhân viên</th>
-                                <th>Vai trò</th>
-                                <th>Liên hệ</th>
-                                <th>Trạng thái</th>
-                                <th>Hành động</th>
+                                <th>{t('employees.table.staffName')}</th>
+                                <th>{t('employees.table.role')}</th>
+                                <th>{t('employees.table.contact')}</th>
+                                <th>{t('employees.table.status')}</th>
+                                <th>{t('employees.table.actions')}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -150,7 +162,7 @@ export const Employees = () => {
                                             </div>
                                         </div>
                                     </td>
-                                    <td>{emp.role}</td>
+                                    <td>{t(`roles.${emp.roleKey}`)}</td>
                                     <td>
                                         <div className="user-cell-info">
                                             <span>{emp.email}</span>
@@ -159,14 +171,14 @@ export const Employees = () => {
                                     </td>
                                     <td>
                                         <span className={`status-badge ${emp.status}`}>
-                                            {emp.status === 'active' ? 'Hoạt động' : 'Không hoạt động'}
+                                            {t(`status.${emp.status}`)}
                                         </span>
                                     </td>
                                     <td className="table-actions">
-                                        <button onClick={() => handleOpenModal('edit', emp)} aria-label={`Sửa ${emp.name}`}>
+                                        <button onClick={() => handleOpenModal('edit', emp)} aria-label={t('aria.edit', { name: emp.name })}>
                                             <span className="material-symbols-outlined">edit</span>
                                         </button>
-                                        <button className="delete" onClick={() => handleOpenModal('delete', emp)} aria-label={`Xóa ${emp.name}`}>
+                                        <button className="delete" onClick={() => handleOpenModal('delete', emp)} aria-label={t('aria.delete', { name: emp.name })}>
                                             <span className="material-symbols-outlined">delete</span>
                                         </button>
                                     </td>
@@ -178,14 +190,17 @@ export const Employees = () => {
 
                 <div className="pagination-controls">
                     <div className="pagination-summary">
-                        Hiển thị {paginatedEmployees.length > 0 ? (currentPage - 1) * itemsPerPage + 1 : 0}-
-                        {Math.min(currentPage * itemsPerPage, filteredAndSortedEmployees.length)} trên {filteredAndSortedEmployees.length}
+                        {t('pagination.summary', {
+                            total: filteredAndSortedEmployees.length,
+                            start: paginatedEmployees.length > 0 ? (currentPage - 1) * itemsPerPage + 1 : 0,
+                            end: Math.min(currentPage * itemsPerPage, filteredAndSortedEmployees.length)
+                        })}
                     </div>
                     <div className="pagination-nav">
-                        <button onClick={() => setCurrentPage(1)} disabled={currentPage === 1}>« Đầu</button>
-                        <button onClick={() => setCurrentPage(p => Math.max(1, p - 1))} disabled={currentPage === 1}>‹ Trước</button>
-                         <button onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))} disabled={currentPage === totalPages}>Sau ›</button>
-                         <button onClick={() => setCurrentPage(totalPages)} disabled={currentPage === totalPages}>Cuối »</button>
+                        <button onClick={() => setCurrentPage(1)} disabled={currentPage === 1}>« {t('pagination.first')}</button>
+                        <button onClick={() => setCurrentPage(p => Math.max(1, p - 1))} disabled={currentPage === 1}>‹ {t('pagination.prev')}</button>
+                         <button onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))} disabled={currentPage === totalPages}>{t('pagination.next')} ›</button>
+                         <button onClick={() => setCurrentPage(totalPages)} disabled={currentPage === totalPages}>{t('pagination.last')} »</button>
                     </div>
                 </div>
             </div>
@@ -195,8 +210,8 @@ export const Employees = () => {
                     isOpen={isModalOpen} 
                     onClose={handleCloseModal}
                     title={
-                        modalMode === 'add' ? 'Thêm nhân viên mới' :
-                        modalMode === 'edit' ? 'Chỉnh sửa thông tin nhân viên' : 'Xác nhận xóa'
+                        modalMode === 'add' ? t('employees.modal.addTitle') :
+                        modalMode === 'edit' ? t('employees.modal.editTitle') : t('employees.modal.deleteTitle')
                     }
                  >
                     {modalMode === 'add' || modalMode === 'edit' ? (
@@ -207,10 +222,10 @@ export const Employees = () => {
                         />
                     ) : (
                         <div className="confirm-delete">
-                            <p>Bạn có chắc chắn muốn xóa nhân viên <strong>{selectedEmployee?.name}</strong>? Hành động này không thể hoàn tác.</p>
+                            <p>{t('employees.modal.deleteConfirm', { name: selectedEmployee?.name })}</p>
                             <div className="modal-footer">
-                                <button className="action-button secondary" onClick={handleCloseModal}>Hủy</button>
-                                <button className="action-button primary" style={{backgroundColor: 'var(--red)'}} onClick={handleDeleteEmployee}>Xóa</button>
+                                <button className="action-button secondary" onClick={handleCloseModal}>{t('common.cancel')}</button>
+                                <button className="action-button primary" style={{backgroundColor: 'var(--red)'}} onClick={handleDeleteEmployee}>{t('common.delete')}</button>
                             </div>
                         </div>
                     )}

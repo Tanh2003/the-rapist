@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
+import { useLanguage } from '../contexts/LanguageContext';
 
 export const Modal = ({ isOpen, onClose, title, children }) => {
+    const { t } = useLanguage();
     if (!isOpen) return null;
 
     useEffect(() => {
@@ -18,7 +20,7 @@ export const Modal = ({ isOpen, onClose, title, children }) => {
             <div className="modal-content" onClick={(e) => e.stopPropagation()}>
                 <div className="modal-header">
                     <h3 className="modal-title">{title}</h3>
-                    <button className="modal-close-btn" onClick={onClose} aria-label="Close modal">
+                    <button className="modal-close-btn" onClick={onClose} aria-label={t('aria.closeModal')}>
                        <span className="material-symbols-outlined">close</span>
                     </button>
                 </div>

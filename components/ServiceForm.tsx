@@ -1,22 +1,29 @@
 import { useState, useEffect } from 'react';
+import { useLanguage } from '../contexts/LanguageContext';
 
 export const ServiceForm = ({ service, onSave, onCancel }) => {
+    const { t, language } = useLanguage();
     const [formData, setFormData] = useState({
         name: '',
-        category: 'Massage Body',
+        categoryKey: 'body',
         duration: 60,
         price: 0,
         status: 'active',
         description: '',
     });
 
-    const categories = ['Massage Body', 'Trị liệu chuyên sâu', 'Chăm sóc da', 'Gói dịch vụ'];
+    const categoryOptions = [
+        { key: 'body', label: t('services.categories.body') },
+        { key: 'therapy', label: t('services.categories.therapy') },
+        { key: 'facial', label: t('services.categories.facial') },
+        { key: 'package', label: t('services.categories.package') }
+    ];
 
     useEffect(() => {
         if (service) {
             setFormData({
                 name: service.name || '',
-                category: service.category || 'Massage Body',
+                categoryKey: service.categoryKey || 'body',
                 duration: service.duration || 60,
                 price: service.price || 0,
                 status: service.status || 'active',
@@ -38,10 +45,15 @@ export const ServiceForm = ({ service, onSave, onCancel }) => {
         onSave({ ...service, ...formData });
     };
 
+    const statusOptions = [
+        { key: 'active', label: t('status.active') },
+        { key: 'inactive', label: t('status.inactive') }
+    ];
+
     return (
         <form onSubmit={handleSubmit} className="employee-form">
             <div className="input-group">
-                <label htmlFor="name">Tên dịch vụ</label>
+                <label htmlFor="name">{t('serviceForm.name')}</label>
                 <input
                     type="text"
                     id="name"
@@ -53,13 +65,13 @@ export const ServiceForm = ({ service, onSave, onCancel }) => {
                 />
             </div>
             <div className="input-group">
-                <label htmlFor="category">Loại dịch vụ</label>
-                <select id="category" name="category" value={formData.category} onChange={handleChange}>
-                    {categories.map(cat => <option key={cat} value={cat}>{cat}</option>)}
+                <label htmlFor="categoryKey">{t('serviceForm.category')}</label>
+                <select id="categoryKey" name="categoryKey" value={formData.categoryKey} onChange={handleChange}>
+                    {categoryOptions.map(cat => <option key={cat.key} value={cat.key}>{cat.label}</option>)}
                 </select>
             </div>
             <div className="input-group">
-                <label htmlFor="duration">Thời gian (phút)</label>
+                <label htmlFor="duration">{t('serviceForm.duration')}</label>
                 <input
                     type="number"
                     id="duration"
@@ -72,7 +84,7 @@ export const ServiceForm = ({ service, onSave, onCancel }) => {
                 />
             </div>
              <div className="input-group">
-                <label htmlFor="price">Giá tiền (VND)</label>
+                <label htmlFor="price">{t('serviceForm.price', { currency: language === 'jp' ? '円' : '₫' })}</label>
                 <input
                     type="number"
                     id="price"
@@ -81,22 +93,21 @@ export const ServiceForm = ({ service, onSave, onCancel }) => {
                     value={formData.price}
                     onChange={handleChange}
                     min="0"
-                    step="1000"
+                    step={language === 'jp' ? 100 : 10000}
                 />
             </div>
             <div className="input-group">
-                <label htmlFor="status">Trạng thái</label>
+                <label htmlFor="status">{t('serviceForm.status')}</label>
                 <select id="status" name="status" value={formData.status} onChange={handleChange}>
-                    <option value="active">Hoạt động</option>
-                    <option value="inactive">Không hoạt động</option>
+                    {statusOptions.map(option => <option key={option.key} value={option.key}>{option.label}</option>)}
                 </select>
             </div>
             <div className="modal-footer">
                 <button type="button" className="action-button secondary" onClick={onCancel}>
-                    Hủy
+                    {t('common.cancel')}
                 </button>
                 <button type="submit" className="action-button primary">
-                    Lưu
+                    {t('common.save')}
                 </button>
             </div>
         </form>

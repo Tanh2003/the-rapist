@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react';
+import { useLanguage } from '../contexts/LanguageContext';
 
 export const EmployeeForm = ({ employee, onSave, onCancel }) => {
+    const { t } = useLanguage();
     const [formData, setFormData] = useState({
         name: '',
         email: '',
         phone: '',
-        role: 'Therapist',
+        roleKey: 'therapist',
         status: 'active',
     });
 
@@ -15,7 +17,7 @@ export const EmployeeForm = ({ employee, onSave, onCancel }) => {
                 name: employee.name || '',
                 email: employee.email || '',
                 phone: employee.phone || '',
-                role: employee.role || 'Therapist',
+                roleKey: employee.roleKey || 'therapist',
                 status: employee.status || 'active',
             });
         }
@@ -31,10 +33,21 @@ export const EmployeeForm = ({ employee, onSave, onCancel }) => {
         onSave({ ...employee, ...formData });
     };
 
+    const roleOptions = [
+        { key: 'admin', label: t('roles.admin') },
+        { key: 'therapist', label: t('roles.therapist') },
+        { key: 'receptionist', label: t('roles.receptionist') }
+    ];
+
+    const statusOptions = [
+        { key: 'active', label: t('status.active') },
+        { key: 'inactive', label: t('status.inactive') }
+    ];
+
     return (
         <form onSubmit={handleSubmit} className="employee-form">
             <div className="input-group">
-                <label htmlFor="name">Họ và tên</label>
+                <label htmlFor="name">{t('employeeForm.name')}</label>
                 <input
                     type="text"
                     id="name"
@@ -46,7 +59,7 @@ export const EmployeeForm = ({ employee, onSave, onCancel }) => {
                 />
             </div>
             <div className="input-group">
-                <label htmlFor="email">Email</label>
+                <label htmlFor="email">{t('employeeForm.email')}</label>
                 <input
                     type="email"
                     id="email"
@@ -58,7 +71,7 @@ export const EmployeeForm = ({ employee, onSave, onCancel }) => {
                 />
             </div>
             <div className="input-group">
-                <label htmlFor="phone">Số điện thoại</label>
+                <label htmlFor="phone">{t('employeeForm.phone')}</label>
                 <input
                     type="tel"
                     id="phone"
@@ -69,26 +82,23 @@ export const EmployeeForm = ({ employee, onSave, onCancel }) => {
                 />
             </div>
             <div className="input-group">
-                <label htmlFor="role">Vai trò</label>
-                <select id="role" name="role" value={formData.role} onChange={handleChange}>
-                    <option value="Quản trị viên">Quản trị viên</option>
-                    <option value="Therapist">Therapist</option>
-                    <option value="Lễ tân">Lễ tân</option>
+                <label htmlFor="roleKey">{t('employeeForm.role')}</label>
+                <select id="roleKey" name="roleKey" value={formData.roleKey} onChange={handleChange}>
+                    {roleOptions.map(option => <option key={option.key} value={option.key}>{option.label}</option>)}
                 </select>
             </div>
             <div className="input-group">
-                <label htmlFor="status">Trạng thái</label>
+                <label htmlFor="status">{t('employeeForm.status')}</label>
                 <select id="status" name="status" value={formData.status} onChange={handleChange}>
-                    <option value="active">Hoạt động</option>
-                    <option value="inactive">Không hoạt động</option>
+                    {statusOptions.map(option => <option key={option.key} value={option.key}>{option.label}</option>)}
                 </select>
             </div>
             <div className="modal-footer">
                 <button type="button" className="action-button secondary" onClick={onCancel}>
-                    Hủy
+                    {t('common.cancel')}
                 </button>
                 <button type="submit" className="action-button primary">
-                    Lưu
+                    {t('common.save')}
                 </button>
             </div>
         </form>

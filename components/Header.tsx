@@ -1,6 +1,7 @@
 import { UserProfile } from './UserProfile';
 import { Breadcrumb } from './Breadcrumb';
 import { Clock } from './Clock';
+import { LanguageSwitcher } from './LanguageSwitcher';
 
 export const Header = ({ onLogout, toggleSidebar, activeView, onNavigate }) => {
     return (
@@ -12,6 +13,7 @@ export const Header = ({ onLogout, toggleSidebar, activeView, onNavigate }) => {
                 <Breadcrumb activeView={activeView} onNavigate={onNavigate} />
             </div>
             <div className="header-right">
+                <LanguageSwitcher />
                 <Clock />
                 <UserProfile onLogout={onLogout} onNavigate={onNavigate} />
             </div>

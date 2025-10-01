@@ -1,32 +1,33 @@
 import { useState } from 'react';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 export const ChangePassword = () => {
+    const { t } = useLanguage();
     const [currentPasswordVisible, setCurrentPasswordVisible] = useState(false);
     const [newPasswordVisible, setNewPasswordVisible] = useState(false);
     const [confirmPasswordVisible, setConfirmPasswordVisible] = useState(false);
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        // Handle password change logic here
-        alert('Đã gửi yêu cầu đổi mật khẩu!');
+        alert(t('changePassword.alert'));
     }
 
     return (
         <>
             <div className="page-header">
-                <h2>Đổi mật khẩu</h2>
+                <h2>{t('changePassword.title')}</h2>
             </div>
             <div className="content-card">
                 <form className="change-password-form" onSubmit={handleSubmit}>
                     <div className="input-group">
-                        <label htmlFor="current-password">Mật khẩu hiện tại</label>
+                        <label htmlFor="current-password">{t('changePassword.currentPassword')}</label>
                         <div className="input-wrapper">
                             <span className="material-symbols-outlined icon">lock</span>
                             <input 
                                 type={currentPasswordVisible ? 'text' : 'password'} 
                                 id="current-password" 
                                 className="input-field" 
-                                placeholder="Nhập mật khẩu hiện tại" 
+                                placeholder={t('changePassword.currentPasswordPlaceholder')} 
                                 required
                             />
                             <button 
@@ -42,14 +43,14 @@ export const ChangePassword = () => {
                     </div>
 
                     <div className="input-group">
-                        <label htmlFor="new-password">Mật khẩu mới</label>
+                        <label htmlFor="new-password">{t('changePassword.newPassword')}</label>
                         <div className="input-wrapper">
                             <span className="material-symbols-outlined icon">lock</span>
                             <input 
                                 type={newPasswordVisible ? 'text' : 'password'} 
                                 id="new-password" 
                                 className="input-field" 
-                                placeholder="Nhập mật khẩu mới" 
+                                placeholder={t('changePassword.newPasswordPlaceholder')} 
                                 required
                             />
                              <button 
@@ -65,14 +66,14 @@ export const ChangePassword = () => {
                     </div>
                     
                     <div className="input-group">
-                        <label htmlFor="confirm-password">Xác nhận mật khẩu mới</label>
+                        <label htmlFor="confirm-password">{t('changePassword.confirmNewPassword')}</label>
                         <div className="input-wrapper">
                             <span className="material-symbols-outlined icon">lock</span>
                             <input 
                                 type={confirmPasswordVisible ? 'text' : 'password'} 
                                 id="confirm-password" 
                                 className="input-field" 
-                                placeholder="Nhập lại mật khẩu mới" 
+                                placeholder={t('changePassword.confirmNewPasswordPlaceholder')} 
                                 required
                             />
                              <button 
@@ -87,7 +88,7 @@ export const ChangePassword = () => {
                         </div>
                     </div>
                     
-                    <button type="submit" className="login-button">Cập nhật mật khẩu</button>
+                    <button type="submit" className="login-button">{t('changePassword.updateButton')}</button>
                 </form>
             </div>
         </>

@@ -11,7 +11,8 @@
   "dependencies": {
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "chart.js": "^4.5.0"
+    "chart.js": "^4.5.0",
+    "i18next": "^25.5.2"
   },
   "devDependencies": {
     "@types/node": "^22.14.0",

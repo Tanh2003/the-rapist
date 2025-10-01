@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react';
+import { useLanguage } from '../contexts/LanguageContext';
 
 export const CustomerForm = ({ customer, onSave, onCancel }) => {
+    const { t } = useLanguage();
     const [formData, setFormData] = useState({
         name: '',
         email: '',
         phone: '',
-        status: 'Thường',
+        statusKey: 'regular',
         points: 0,
     });
 
@@ -15,7 +17,7 @@ export const CustomerForm = ({ customer, onSave, onCancel }) => {
                 name: customer.name || '',
                 email: customer.email || '',
                 phone: customer.phone || '',
-                status: customer.status || 'Thường',
+                statusKey: customer.statusKey || 'regular',
                 points: customer.points || 0,
             });
         }
@@ -31,10 +33,16 @@ export const CustomerForm = ({ customer, onSave, onCancel }) => {
         onSave({ ...customer, ...formData });
     };
 
+    const statusOptions = [
+        { key: 'vip', label: t('status.vip') },
+        { key: 'regular', label: t('status.regular') },
+        { key: 'new', label: t('status.new') }
+    ];
+
     return (
         <form onSubmit={handleSubmit} className="employee-form">
             <div className="input-group">
-                <label htmlFor="name">Họ và tên</label>
+                <label htmlFor="name">{t('customerForm.name')}</label>
                 <input
                     type="text"
                     id="name"
@@ -46,7 +54,7 @@ export const CustomerForm = ({ customer, onSave, onCancel }) => {
                 />
             </div>
             <div className="input-group">
-                <label htmlFor="email">Email</label>
+                <label htmlFor="email">{t('customerForm.email')}</label>
                 <input
                     type="email"
                     id="email"
@@ -58,7 +66,7 @@ export const CustomerForm = ({ customer, onSave, onCancel }) => {
                 />
             </div>
             <div className="input-group">
-                <label htmlFor="phone">Số điện thoại</label>
+                <label htmlFor="phone">{t('customerForm.phone')}</label>
                 <input
                     type="tel"
                     id="phone"
@@ -69,7 +77,7 @@ export const CustomerForm = ({ customer, onSave, onCancel }) => {
                 />
             </div>
              <div className="input-group">
-                <label htmlFor="points">Điểm tích lũy</label>
+                <label htmlFor="points">{t('customerForm.points')}</label>
                 <input
                     type="number"
                     id="points"
@@ -80,19 +88,17 @@ export const CustomerForm = ({ customer, onSave, onCancel }) => {
                 />
             </div>
             <div className="input-group">
-                <label htmlFor="status">Trạng thái</label>
-                <select id="status" name="status" value={formData.status} onChange={handleChange}>
-                    <option value="VIP">VIP</option>
-                    <option value="Thường">Thường</option>
-                    <option value="Mới">Mới</option>
+                <label htmlFor="statusKey">{t('customerForm.status')}</label>
+                <select id="statusKey" name="statusKey" value={formData.statusKey} onChange={handleChange}>
+                     {statusOptions.map(option => <option key={option.key} value={option.key}>{option.label}</option>)}
                 </select>
             </div>
             <div className="modal-footer">
                 <button type="button" className="action-button secondary" onClick={onCancel}>
-                    Hủy
+                    {t('common.cancel')}
                 </button>
                 <button type="submit" className="action-button primary">
-                    Lưu
+                    {t('common.save')}
                 </button>
             </div>
         </form>

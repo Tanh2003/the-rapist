@@ -1,8 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
+import { useLanguage } from '../contexts/LanguageContext';
 
 export const UserProfile = ({ onLogout, onNavigate }) => {
     const [isOpen, setIsOpen] = useState(false);
     const dropdownRef = useRef(null);
+    const { t } = useLanguage();
 
     const toggleDropdown = () => setIsOpen(!isOpen);
     
@@ -29,7 +31,7 @@ export const UserProfile = ({ onLogout, onNavigate }) => {
             <button className="user-profile-trigger" onClick={toggleDropdown} aria-haspopup="true" aria-expanded={isOpen}>
                 <div className="user-info">
                     <span className="user-code">NV001</span>
-                    <span className="user-name">Tên Nhân Viên</span>
+                    <span className="user-name">Tanaka Taro</span>
                 </div>
                 <span className="material-symbols-outlined dropdown-arrow">
                     {isOpen ? 'arrow_drop_up' : 'arrow_drop_down'}
@@ -39,24 +41,24 @@ export const UserProfile = ({ onLogout, onNavigate }) => {
                 <div className="user-profile-dropdown">
                     <div className="dropdown-section user-details">
                         <div className="user-info">
-                             <span className="user-code">Mã nhân viên</span>
-                            <span className="user-name">Tên nhân viên</span>
+                             <span className="user-code">{t('userProfile.staffCode')}</span>
+                            <span className="user-name">Tanaka Taro</span>
                         </div>
                     </div>
                     <div className="dropdown-section actions">
                         <button onClick={() => handleNavigation('account')} className="dropdown-item">
                             <span className="material-symbols-outlined">account_circle</span>
-                            <span>Thông tin tài khoản</span>
+                            <span>{t('userProfile.account')}</span>
                         </button>
                         <button onClick={() => handleNavigation('changePassword')} className="dropdown-item">
                             <span className="material-symbols-outlined">password</span>
-                            <span>Đổi mật khẩu</span>
+                            <span>{t('userProfile.changePassword')}</span>
                         </button>
                     </div>
                     <div className="dropdown-section">
                         <button onClick={onLogout} className="dropdown-item logout-action">
                             <span className="material-symbols-outlined">logout</span>
-                            <span>Đăng xuất</span>
+                            <span>{t('userProfile.logout')}</span>
                         </button>
                     </div>
                 </div>

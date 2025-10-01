@@ -1,43 +1,7 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import Chart from 'chart.js/auto';
 import { StatCard } from '../StatCard';
-
-// Helper function to format currency
-const formatCurrency = (value) => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value);
-
-// Mock Data
-const kpiData = {
-    totalRevenue: 128550000,
-    newCustomers: 52,
-    avgRevenuePerCustomer: 857000,
-    mostPopularService: 'Massage đá nóng'
-};
-
-const revenueTrendData = {
-    labels: ['Tuần 1', 'Tuần 2', 'Tuần 3', 'Tuần 4', 'Tuần 5', 'Tuần 6', 'Tuần 7', 'Tuần 8'],
-    data: [12, 19, 15, 22, 18, 25, 23, 30]
-};
-
-const revenueByCategoryData = {
-    labels: ['Massage Body', 'Trị liệu', 'Chăm sóc da', 'Gói dịch vụ', 'Sản phẩm'],
-    data: [45, 25, 15, 10, 5]
-};
-
-const topServicesData = [
-    { rank: 1, name: 'Massage đá nóng', details: '150 lượt', value: 112500000 },
-    { rank: 2, name: 'Massage Thái truyền thống', details: '120 lượt', value: 60000000 },
-    { rank: 3, name: 'Trị liệu Cổ-Vai-Gáy', details: '95 lượt', value: 42750000 },
-    { rank: 4, name: 'Chăm sóc da mặt chuyên sâu', details: '80 lượt', value: 64000000 },
-    { rank: 5, name: 'Tinh dầu sả chanh (50ml)', details: '200 sản phẩm', value: 50000000 }
-];
-
-const topCustomersData = [
-    { rank: 1, name: 'Hoàng Thị Thu (KH005)', details: '15 giao dịch', value: 15200000 },
-    { rank: 2, name: 'Nguyễn Thị Lan (KH001)', details: '12 giao dịch', value: 9800000 },
-    { rank: 3, name: 'Trần Văn Bình (KH002)', details: '10 giao dịch', value: 7500000 },
-    { rank: 4, name: 'Một Khách Hàng VIP Khác', details: '8 giao dịch', value: 6100000 },
-    { rank: 5, name: 'Phạm Văn Dũng (KH004)', details: '5 giao dịch', value: 4500000 }
-];
+import { useLanguage } from '../../contexts/LanguageContext';
 
 // Reusable Chart Component
 const ChartComponent = ({ type, data, options, title, className = '' }) => {
@@ -89,13 +53,46 @@ const RankedList = ({ title, items, valueFormatter = (val) => val }) => (
 );
 
 export const Reports = () => {
+    const { t, language, formatCurrency } = useLanguage();
     const [activeFilter, setActiveFilter] = useState('month');
+
+    // Mock Data based on language
+    const reportData = useMemo(() => ({
+        kpi: {
+            totalRevenue: language === 'jp' ? 12855000 : 2056800000,
+            newCustomers: 52,
+            avgRevenuePerCustomer: language === 'jp' ? 85700 : 13712000,
+            mostPopularService: t('services.data.hotStone')
+        },
+        revenueTrend: {
+            labels: t('reports.revenueTrendLabels', { returnObjects: true }),
+            data: language === 'jp' ? [120, 190, 150, 220, 180, 250, 230, 300] : [19.2, 30.4, 24, 35.2, 28.8, 40, 36.8, 48]
+        },
+        revenueByCategory: {
+            labels: [t('services.categories.body'), t('services.categories.therapy'), t('services.categories.facial'), t('services.categories.package'), t('reports.products')],
+            data: [45, 25, 15, 10, 5]
+        },
+        topServices: [
+            { rank: 1, name: t('services.data.hotStone'), details: t('reports.sessions', { count: 150 }), value: language === 'jp' ? 1125000 : 180000000 },
+            { rank: 2, name: t('services.data.thai'), details: t('reports.sessions', { count: 120 }), value: language === 'jp' ? 600000 : 96000000 },
+            { rank: 3, name: t('services.data.neckShoulder'), details: t('reports.sessions', { count: 95 }), value: language === 'jp' ? 427500 : 68400000 },
+            { rank: 4, name: t('services.data.facial'), details: t('reports.sessions', { count: 80 }), value: language === 'jp' ? 640000 : 102400000 },
+            { rank: 5, name: t('reports.lemongrassOil'), details: t('reports.units', { count: 200 }), value: language === 'jp' ? 500000 : 80000000 }
+        ],
+        topCustomers: [
+            { rank: 1, name: '吉田 あゆみ (KH005)', details: t('reports.visits', { count: 15 }), value: language === 'jp' ? 152000 : 24320000 },
+            { rank: 2, name: '伊藤 さくら (KH001)', details: t('reports.visits', { count: 12 }), value: language === 'jp' ? 98000 : 15680000 },
+            { rank: 3, name: '加藤 健 (KH002)', details: t('reports.visits', { count: 10 }), value: language === 'jp' ? 75000 : 12000000 },
+            { rank: 4, name: 'reports.otherVip', details: t('reports.visits', { count: 8 }), value: language === 'jp' ? 61000 : 9760000 },
+            { rank: 5, name: '木村 拓也 (KH004)', details: t('reports.visits', { count: 5 }), value: language === 'jp' ? 45000 : 7200000 }
+        ]
+    }), [language, t]);
 
     const lineChartOptions = {
         responsive: true,
         maintainAspectRatio: false,
         scales: {
-            y: { beginAtZero: true, ticks: { callback: value => `${value}tr` } },
+            y: { beginAtZero: true, ticks: { callback: value => `${value}${language === 'jp' ? t('reports.yenUnit') : t('reports.vndUnit')}` } },
         },
         plugins: { legend: { display: false } },
         elements: {
@@ -115,60 +112,60 @@ export const Reports = () => {
     return (
         <>
             <div className="page-header">
-                <h2>Thống kê và báo cáo</h2>
+                <h2>{t('reports.title')}</h2>
             </div>
             <div className="reports-toolbar">
                 <div className="date-filter-group">
-                    <button className={activeFilter === 'week' ? 'active' : ''} onClick={() => setActiveFilter('week')}>Tuần này</button>
-                    <button className={activeFilter === 'month' ? 'active' : ''} onClick={() => setActiveFilter('month')}>Tháng này</button>
-                    <button className={activeFilter === 'year' ? 'active' : ''} onClick={() => setActiveFilter('year')}>Năm nay</button>
+                    <button className={activeFilter === 'week' ? 'active' : ''} onClick={() => setActiveFilter('week')}>{t('reports.thisWeek')}</button>
+                    <button className={activeFilter === 'month' ? 'active' : ''} onClick={() => setActiveFilter('month')}>{t('reports.thisMonth')}</button>
+                    <button className={activeFilter === 'year' ? 'active' : ''} onClick={() => setActiveFilter('year')}>{t('reports.thisYear')}</button>
                 </div>
                 <div className="custom-date-range">
-                    <span>Hoặc chọn khoảng ngày:</span>
+                    <span>{t('reports.selectPeriod')}:</span>
                     <input type="date" />
-                    <span>-</span>
+                    <span>～</span>
                     <input type="date" />
                 </div>
             </div>
 
             <div className="stats-grid">
-                <StatCard icon="payments" title="Tổng doanh thu" value={formatCurrency(kpiData.totalRevenue)} description="trong kỳ đã chọn" />
-                <StatCard icon="person_add" title="Khách hàng mới" value={kpiData.newCustomers} description="khách hàng" />
-                <StatCard icon="receipt_long" title="DT / Khách hàng" value={formatCurrency(kpiData.avgRevenuePerCustomer)} description="doanh thu trung bình" />
-                <StatCard icon="star" title="Dịch vụ phổ biến" value={kpiData.mostPopularService} description="được yêu thích nhất" />
+                <StatCard icon="payments" title={t('reports.kpi.totalRevenue')} value={formatCurrency(reportData.kpi.totalRevenue)} description={t('reports.kpi.inPeriod')} />
+                <StatCard icon="person_add" title={t('reports.kpi.newCustomers')} value={reportData.kpi.newCustomers} description={t('reports.kpi.customersUnit')} />
+                <StatCard icon="receipt_long" title={t('reports.kpi.avgRevenue')} value={formatCurrency(reportData.kpi.avgRevenuePerCustomer)} description={t('reports.kpi.avgRevenueDesc')} />
+                <StatCard icon="star" title={t('reports.kpi.popularService')} value={reportData.kpi.mostPopularService} description={t('reports.kpi.mostPopular')} />
             </div>
 
             <div className="reports-grid">
                 <ChartComponent
                     type="line"
-                    title="Xu hướng doanh thu"
+                    title={t('charts.revenueTitle')}
                     data={{
-                        labels: revenueTrendData.labels,
-                        datasets: [{ label: 'Doanh thu (triệu)', data: revenueTrendData.data, fill: false }]
+                        labels: reportData.revenueTrend.labels,
+                        datasets: [{ label: t('charts.revenueLabel', { unit: language === 'jp' ? t('reports.yenUnit') : t('reports.vndUnit') }), data: reportData.revenueTrend.data, fill: false }]
                     }}
                     options={lineChartOptions}
                 />
                 <ChartComponent
                     type="doughnut"
-                    title="Cơ cấu doanh thu theo loại"
+                    title={t('reports.revenueByCategory')}
                     className="half-width"
                     data={{
-                        labels: revenueByCategoryData.labels,
+                        labels: reportData.revenueByCategory.labels,
                         datasets: [{
-                            data: revenueByCategoryData.data,
+                            data: reportData.revenueByCategory.data,
                             backgroundColor: ['#6A7047', '#8F9668', '#B5BC8B', '#DCD8D0', '#5d4037']
                         }]
                     }}
                     options={doughnutChartOptions}
                 />
                  <RankedList
-                    title="Top 5 Dịch vụ & Sản phẩm"
-                    items={topServicesData}
+                    title={t('reports.topServices')}
+                    items={reportData.topServices}
                     valueFormatter={formatCurrency}
                 />
                 <RankedList
-                    title="Top 5 Khách hàng"
-                    items={topCustomersData}
+                    title={t('reports.topCustomers')}
+                    items={reportData.topCustomers}
                     valueFormatter={formatCurrency}
                 />
             </div>

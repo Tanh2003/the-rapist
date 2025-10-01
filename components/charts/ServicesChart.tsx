@@ -1,9 +1,18 @@
 import { useEffect, useRef } from 'react';
 import Chart from 'chart.js/auto';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 export const ServicesChart = () => {
     const chartRef = useRef(null);
     const chartInstanceRef = useRef(null);
+    const { t } = useLanguage();
+
+    const chartLabels = [
+        t('charts.serviceLabels.thai'),
+        t('charts.serviceLabels.hotStone'),
+        t('charts.serviceLabels.neck'),
+        t('charts.serviceLabels.foot'),
+    ];
 
     useEffect(() => {
         if (chartRef.current) {
@@ -14,9 +23,9 @@ export const ServicesChart = () => {
             chartInstanceRef.current = new Chart(ctx, {
                 type: 'doughnut',
                 data: {
-                    labels: ['Massage Thái', 'Massage Đá Nóng', 'Trị liệu Cổ-Vai-Gáy', 'Massage chân'],
+                    labels: chartLabels,
                     datasets: [{
-                        label: 'Lượt sử dụng',
+                        label: t('charts.sessionsLabel'),
                         data: [300, 150, 220, 80],
                         backgroundColor: [
                             '#6A7047',
@@ -46,11 +55,11 @@ export const ServicesChart = () => {
                 chartInstanceRef.current.destroy();
             }
         };
-    }, []);
+    }, [t, chartLabels]);
 
     return (
         <div className="chart-container">
-            <h3 className="chart-title">Tỷ lệ dịch vụ phổ biến</h3>
+            <h3 className="chart-title">{t('charts.serviceTitle')}</h3>
             <div className="chart-wrapper">
                  <canvas ref={chartRef}></canvas>
             </div>

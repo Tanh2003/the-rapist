@@ -1,44 +1,58 @@
 import { useState, useMemo, useEffect } from 'react';
 import { Modal } from '../Modal';
 import { ServiceForm } from '../ServiceForm';
+import { useLanguage } from '../../contexts/LanguageContext';
 
-const servicesData = [
-  { id: 1, name: 'Massage Thái truyền thống', code: 'DV001', category: 'Massage Body', duration: 60, price: 500000, status: 'active' },
-  { id: 2, name: 'Massage đá nóng', code: 'DV002', category: 'Massage Body', duration: 90, price: 750000, status: 'active' },
-  { id: 3, name: 'Trị liệu Cổ-Vai-Gáy', code: 'DV003', category: 'Trị liệu chuyên sâu', duration: 45, price: 450000, status: 'active' },
-  { id: 4, name: 'Massage chân thảo dược', code: 'DV004', category: 'Massage Body', duration: 60, price: 400000, status: 'inactive' },
-  { id: 5, name: 'Chăm sóc da mặt chuyên sâu', code: 'DV005', category: 'Chăm sóc da', duration: 75, price: 800000, status: 'active' },
-  { id: 6, name: 'Gói thư giãn toàn diện', code: 'DV006', category: 'Gói dịch vụ', duration: 120, price: 1200000, status: 'active' },
+const createServicesData = (t, language) => [
+  { id: 1, name: t('services.data.thai'), code: 'DV001', categoryKey: 'body', duration: 60, price: language === 'jp' ? 5000 : 800000, status: 'active' },
+  { id: 2, name: t('services.data.hotStone'), code: 'DV002', categoryKey: 'body', duration: 90, price: language === 'jp' ? 7500 : 1200000, status: 'active' },
+  { id: 3, name: t('services.data.neckShoulder'), code: 'DV003', categoryKey: 'therapy', duration: 45, price: language === 'jp' ? 4500 : 720000, status: 'active' },
+  { id: 4, name: t('services.data.herbalFoot'), code: 'DV004', categoryKey: 'body', duration: 60, price: language === 'jp' ? 4000 : 640000, status: 'inactive' },
+  { id: 5, name: t('services.data.facial'), code: 'DV005', categoryKey: 'facial', duration: 75, price: language === 'jp' ? 8000 : 1280000, status: 'active' },
+  { id: 6, name: t('services.data.package'), code: 'DV006', categoryKey: 'package', duration: 120, price: language === 'jp' ? 12000 : 1920000, status: 'active' },
 ];
 
 export const Services = () => {
-    const [services, setServices] = useState(servicesData);
+    const { t, language, formatCurrency } = useLanguage();
+    const [services, setServices] = useState(() => createServicesData(t, language));
     const [searchTerm, setSearchTerm] = useState('');
     const [categoryFilter, setCategoryFilter] = useState('all');
     const [sortBy, setSortBy] = useState('name_asc');
     const [currentPage, setCurrentPage] = useState(1);
-    const [itemsPerPage, setItemsPerPage] = useState(10);
     
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [modalMode, setModalMode] = useState('add'); // 'add', 'edit', 'delete'
+    const [modalMode, setModalMode] = useState('add');
     const [selectedService, setSelectedService] = useState(null);
 
-    const categories = ['Massage Body', 'Trị liệu chuyên sâu', 'Chăm sóc da', 'Gói dịch vụ'];
+    const categoryOptions = [
+        { key: 'body', label: t('services.categories.body') },
+        { key: 'therapy', label: t('services.categories.therapy') },
+        { key: 'facial', label: t('services.categories.facial') },
+        { key: 'package', label: t('services.categories.package') }
+    ];
+
+    useEffect(() => {
+        setServices(createServicesData(t, language));
+    }, [t, language]);
+
 
     const filteredAndSortedServices = useMemo(() => {
         let result = services
             .filter(service => service.name.toLowerCase().includes(searchTerm.toLowerCase()))
-            .filter(service => categoryFilter === 'all' || service.category === categoryFilter);
+            .filter(service => categoryFilter === 'all' || service.categoryKey === categoryFilter);
 
         const [key, order] = sortBy.split('_');
         result.sort((a, b) => {
-            if (a[key] < b[key]) return order === 'asc' ? -1 : 1;
-            if (a[key] > b[key]) return order === 'asc' ? 1 : -1;
+            const valA = typeof a[key] === 'string' ? a[key].toLowerCase() : a[key];
+            const valB = typeof b[key] === 'string' ? b[key].toLowerCase() : b[key];
+            if (valA < valB) return order === 'asc' ? -1 : 1;
+            if (valA > valB) return order === 'asc' ? 1 : -1;
             return 0;
         });
         return result;
     }, [services, searchTerm, categoryFilter, sortBy]);
 
+    const itemsPerPage = 10;
     const paginatedServices = useMemo(() => {
         const startIndex = (currentPage - 1) * itemsPerPage;
         return filteredAndSortedServices.slice(startIndex, startIndex + itemsPerPage);
@@ -84,14 +98,10 @@ export const Services = () => {
       }
     }, [isModalOpen]);
 
-    const formatCurrency = (value) => {
-        return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value);
-    };
-
     return (
         <>
             <div className="page-header">
-                <h2>Quản lý dịch vụ</h2>
+                <h2>{t('services.title')}</h2>
             </div>
             <div className="page-container">
                 <div className="toolbar">
@@ -101,30 +111,30 @@ export const Services = () => {
                             <input
                                 type="text"
                                 className="search-input"
-                                placeholder="Tìm kiếm dịch vụ..."
+                                placeholder={t('services.searchPlaceholder')}
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                             />
                         </div>
                         <select className="filter-select" value={categoryFilter} onChange={e => setCategoryFilter(e.target.value)}>
-                            <option value="all">Tất cả loại</option>
-                            {categories.map(cat => <option key={cat} value={cat}>{cat}</option>)}
+                            <option value="all">{t('services.allCategories')}</option>
+                            {categoryOptions.map(cat => <option key={cat.key} value={cat.key}>{cat.label}</option>)}
                         </select>
                          <select className="filter-select" value={sortBy} onChange={e => setSortBy(e.target.value)}>
-                            <option value="name_asc">Sắp xếp theo tên A-Z</option>
-                            <option value="name_desc">Sắp xếp theo tên Z-A</option>
-                            <option value="price_desc">Giá cao đến thấp</option>
-                            <option value="price_asc">Giá thấp đến cao</option>
+                            <option value="name_asc">{t('services.sortNameAsc')}</option>
+                            <option value="name_desc">{t('services.sortNameDesc')}</option>
+                            <option value="price_desc">{t('services.sortPriceDesc')}</option>
+                            <option value="price_asc">{t('services.sortPriceAsc')}</option>
                         </select>
                     </div>
                     <div className="toolbar-right">
                         <button className="action-button secondary">
                             <span className="material-symbols-outlined">download</span>
-                            Xuất CSV
+                            {t('common.exportCsv')}
                         </button>
                         <button className="action-button primary" onClick={() => handleOpenModal('add')}>
                              <span className="material-symbols-outlined">add</span>
-                            Thêm dịch vụ
+                            {t('services.addService')}
                         </button>
                     </div>
                 </div>
@@ -133,12 +143,12 @@ export const Services = () => {
                     <table className="employee-table">
                         <thead>
                             <tr>
-                                <th>Tên dịch vụ</th>
-                                <th>Loại</th>
-                                <th>Thời gian</th>
-                                <th>Giá tiền</th>
-                                <th>Trạng thái</th>
-                                <th>Hành động</th>
+                                <th>{t('services.table.serviceName')}</th>
+                                <th>{t('services.table.category')}</th>
+                                <th>{t('services.table.duration')}</th>
+                                <th>{t('services.table.price')}</th>
+                                <th>{t('services.table.status')}</th>
+                                <th>{t('services.table.actions')}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -150,19 +160,19 @@ export const Services = () => {
                                             <span className="code">{service.code}</span>
                                         </div>
                                     </td>
-                                    <td>{service.category}</td>
-                                    <td>{service.duration} phút</td>
+                                    <td>{t(`services.categories.${service.categoryKey}`)}</td>
+                                    <td>{t('services.durationUnit', { duration: service.duration })}</td>
                                     <td>{formatCurrency(service.price)}</td>
                                     <td>
                                         <span className={`status-badge ${service.status}`}>
-                                            {service.status === 'active' ? 'Hoạt động' : 'Không hoạt động'}
+                                            {t(`status.${service.status}`)}
                                         </span>
                                     </td>
                                     <td className="table-actions">
-                                        <button onClick={() => handleOpenModal('edit', service)} aria-label={`Sửa ${service.name}`}>
+                                        <button onClick={() => handleOpenModal('edit', service)} aria-label={t('aria.edit', { name: service.name })}>
                                             <span className="material-symbols-outlined">edit</span>
                                         </button>
-                                        <button className="delete" onClick={() => handleOpenModal('delete', service)} aria-label={`Xóa ${service.name}`}>
+                                        <button className="delete" onClick={() => handleOpenModal('delete', service)} aria-label={t('aria.delete', { name: service.name })}>
                                             <span className="material-symbols-outlined">delete</span>
                                         </button>
                                     </td>
@@ -174,14 +184,17 @@ export const Services = () => {
 
                 <div className="pagination-controls">
                     <div className="pagination-summary">
-                        Hiển thị {paginatedServices.length > 0 ? (currentPage - 1) * itemsPerPage + 1 : 0}-
-                        {Math.min(currentPage * itemsPerPage, filteredAndSortedServices.length)} trên {filteredAndSortedServices.length}
+                        {t('pagination.summary', {
+                            total: filteredAndSortedServices.length,
+                            start: paginatedServices.length > 0 ? (currentPage - 1) * itemsPerPage + 1 : 0,
+                            end: Math.min(currentPage * itemsPerPage, filteredAndSortedServices.length)
+                        })}
                     </div>
                     <div className="pagination-nav">
-                        <button onClick={() => setCurrentPage(1)} disabled={currentPage === 1}>« Đầu</button>
-                        <button onClick={() => setCurrentPage(p => Math.max(1, p - 1))} disabled={currentPage === 1}>‹ Trước</button>
-                         <button onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))} disabled={currentPage === totalPages}>Sau ›</button>
-                         <button onClick={() => setCurrentPage(totalPages)} disabled={currentPage === totalPages}>Cuối »</button>
+                        <button onClick={() => setCurrentPage(1)} disabled={currentPage === 1}>« {t('pagination.first')}</button>
+                        <button onClick={() => setCurrentPage(p => Math.max(1, p - 1))} disabled={currentPage === 1}>‹ {t('pagination.prev')}</button>
+                         <button onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))} disabled={currentPage === totalPages}>{t('pagination.next')} ›</button>
+                         <button onClick={() => setCurrentPage(totalPages)} disabled={currentPage === totalPages}>{t('pagination.last')} »</button>
                     </div>
                 </div>
             </div>
@@ -191,8 +204,8 @@ export const Services = () => {
                     isOpen={isModalOpen} 
                     onClose={handleCloseModal}
                     title={
-                        modalMode === 'add' ? 'Thêm dịch vụ mới' :
-                        modalMode === 'edit' ? 'Chỉnh sửa thông tin dịch vụ' : 'Xác nhận xóa'
+                        modalMode === 'add' ? t('services.modal.addTitle') :
+                        modalMode === 'edit' ? t('services.modal.editTitle') : t('services.modal.deleteTitle')
                     }
                  >
                     {modalMode === 'add' || modalMode === 'edit' ? (
@@ -203,10 +216,10 @@ export const Services = () => {
                         />
                     ) : (
                         <div className="confirm-delete">
-                            <p>Bạn có chắc chắn muốn xóa dịch vụ <strong>{selectedService?.name}</strong>? Hành động này không thể hoàn tác.</p>
+                            <p>{t('services.modal.deleteConfirm', { name: selectedService?.name })}</p>
                             <div className="modal-footer">
-                                <button className="action-button secondary" onClick={handleCloseModal}>Hủy</button>
-                                <button className="action-button primary" style={{backgroundColor: 'var(--red)'}} onClick={handleDeleteService}>Xóa</button>
+                                <button className="action-button secondary" onClick={handleCloseModal}>{t('common.cancel')}</button>
+                                <button className="action-button primary" style={{backgroundColor: 'var(--red)'}} onClick={handleDeleteService}>{t('common.delete')}</button>
                             </div>
                         </div>
                     )}

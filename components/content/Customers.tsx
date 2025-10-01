@@ -1,43 +1,51 @@
 import { useState, useMemo, useEffect } from 'react';
 import { Modal } from '../Modal';
 import { CustomerForm } from '../CustomerForm';
+import { useLanguage } from '../../contexts/LanguageContext';
 
-const customersData = [
-  { id: 1, name: 'Nguyễn Thị Lan', avatar: 'https://i.pravatar.cc/150?u=c1', code: 'KH001', email: 'lan.nguyen@example.com', phone: '0901112233', status: 'VIP', joinDate: '2023-01-15', points: 2580 },
-  { id: 2, name: 'Trần Văn Bình', avatar: 'https://i.pravatar.cc/150?u=c2', code: 'KH002', email: 'binh.tran@example.com', phone: '0912223344', status: 'Thường', joinDate: '2022-11-02', points: 850 },
-  { id: 3, name: 'Lê Thị Mai', avatar: 'https://i.pravatar.cc/150?u=c3', code: 'KH003', email: 'mai.le@example.com', phone: '0983334455', status: 'Thường', joinDate: '2023-09-10', points: 420 },
-  { id: 4, name: 'Phạm Văn Dũng', avatar: 'https://i.pravatar.cc/150?u=c4', code: 'KH004', email: 'dung.pham@example.com', phone: '0934445566', status: 'Mới', joinDate: '2024-03-01', points: 50 },
-  { id: 5, name: 'Hoàng Thị Thu', avatar: 'https://i.pravatar.cc/150?u=c5', code: 'KH005', email: 'thu.hoang@example.com', phone: '0945556677', status: 'VIP', joinDate: '2021-07-18', points: 3120 },
+const createCustomersData = () => [
+  { id: 1, name: '伊藤 さくら', avatar: 'https://i.pravatar.cc/150?u=c1', code: 'KH001', email: 'sakura.ito@example.com', phone: '090-1111-2222', statusKey: 'vip', joinDate: '2023-01-15', points: 2580 },
+  { id: 2, name: '加藤 健', avatar: 'https://i.pravatar.cc/150?u=c2', code: 'KH002', email: 'ken.kato@example.com', phone: '080-2222-3333', statusKey: 'regular', joinDate: '2022-11-02', points: 850 },
+  { id: 3, name: '山田 優子', avatar: 'https://i.pravatar.cc/150?u=c3', code: 'KH003', email: 'yuko.yamada@example.com', phone: '070-3333-4444', statusKey: 'regular', joinDate: '2023-09-10', points: 420 },
+  { id: 4, name: '木村 拓也', avatar: 'https://i.pravatar.cc/150?u=c4', code: 'KH004', email: 'takuya.kimura@example.com', phone: '090-4444-5555', statusKey: 'new', joinDate: '2024-03-01', points: 50 },
+  { id: 5, name: '吉田 あゆみ', avatar: 'https://i.pravatar.cc/150?u=c5', code: 'KH005', email: 'ayumi.yoshida@example.com', phone: '080-5555-6666', statusKey: 'vip', joinDate: '2021-07-18', points: 3120 },
 ];
 
 export const Customers = () => {
-    const [customers, setCustomers] = useState(customersData);
+    const { t, formatPoints } = useLanguage();
+    const [customers, setCustomers] = useState(createCustomersData);
     const [searchTerm, setSearchTerm] = useState('');
     const [statusFilter, setStatusFilter] = useState('all');
     const [sortBy, setSortBy] = useState('name_asc');
     const [currentPage, setCurrentPage] = useState(1);
-    const [itemsPerPage, setItemsPerPage] = useState(10);
     
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [modalMode, setModalMode] = useState('add'); // 'add', 'edit', 'delete'
+    const [modalMode, setModalMode] = useState('add');
     const [selectedCustomer, setSelectedCustomer] = useState(null);
 
-    const statuses = ['VIP', 'Thường', 'Mới'];
+    const statusOptions = [
+        { key: 'vip', label: t('status.vip') },
+        { key: 'regular', label: t('status.regular') },
+        { key: 'new', label: t('status.new') }
+    ];
 
     const filteredAndSortedCustomers = useMemo(() => {
         let result = customers
             .filter(cust => cust.name.toLowerCase().includes(searchTerm.toLowerCase()))
-            .filter(cust => statusFilter === 'all' || cust.status === statusFilter);
+            .filter(cust => statusFilter === 'all' || cust.statusKey === statusFilter);
 
         const [key, order] = sortBy.split('_');
         result.sort((a, b) => {
-            if (a[key] < b[key]) return order === 'asc' ? -1 : 1;
-            if (a[key] > b[key]) return order === 'asc' ? 1 : -1;
+            const valA = a[key]?.toLowerCase() || '';
+            const valB = b[key]?.toLowerCase() || '';
+            if (valA < valB) return order === 'asc' ? -1 : 1;
+            if (valA > valB) return order === 'asc' ? 1 : -1;
             return 0;
         });
         return result;
     }, [customers, searchTerm, statusFilter, sortBy]);
 
+    const itemsPerPage = 10;
     const paginatedCustomers = useMemo(() => {
         const startIndex = (currentPage - 1) * itemsPerPage;
         return filteredAndSortedCustomers.slice(startIndex, startIndex + itemsPerPage);
@@ -60,7 +68,7 @@ export const Customers = () => {
         if (modalMode === 'add') {
             const newCustomer = { 
                 ...customerData, 
-                id: Date.now(), // simple id generation
+                id: Date.now(),
                 code: `KH${String(customers.length + 1).padStart(3, '0')}`,
                 avatar: `https://i.pravatar.cc/150?u=c${Date.now()}`,
                 joinDate: new Date().toISOString().split('T')[0],
@@ -86,11 +94,11 @@ export const Customers = () => {
       }
     }, [isModalOpen]);
 
-    const getStatusBadgeClass = (status) => {
-        switch(status) {
-            case 'VIP': return 'status-badge-vip';
-            case 'Thường': return 'status-badge-regular';
-            case 'Mới': return 'status-badge-new';
+    const getStatusBadgeClass = (statusKey) => {
+        switch(statusKey) {
+            case 'vip': return 'status-badge-vip';
+            case 'regular': return 'status-badge-regular';
+            case 'new': return 'status-badge-new';
             default: return '';
         }
     }
@@ -98,7 +106,7 @@ export const Customers = () => {
     return (
         <>
             <div className="page-header">
-                <h2>Quản lý khách hàng</h2>
+                <h2>{t('customers.title')}</h2>
             </div>
             <div className="page-container">
                 <div className="toolbar">
@@ -108,30 +116,30 @@ export const Customers = () => {
                             <input
                                 type="text"
                                 className="search-input"
-                                placeholder="Tìm kiếm khách hàng..."
+                                placeholder={t('customers.searchPlaceholder')}
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                             />
                         </div>
                         <select className="filter-select" value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
-                            <option value="all">Tất cả trạng thái</option>
-                            {statuses.map(status => <option key={status} value={status}>{status}</option>)}
+                            <option value="all">{t('customers.allStatuses')}</option>
+                            {statusOptions.map(status => <option key={status.key} value={status.key}>{status.label}</option>)}
                         </select>
                          <select className="filter-select" value={sortBy} onChange={e => setSortBy(e.target.value)}>
-                            <option value="name_asc">Sắp xếp theo tên A-Z</option>
-                            <option value="name_desc">Sắp xếp theo tên Z-A</option>
-                            <option value="joinDate_desc">Mới nhất</option>
-                             <option value="joinDate_asc">Cũ nhất</option>
+                            <option value="name_asc">{t('customers.sortNameAsc')}</option>
+                            <option value="name_desc">{t('customers.sortNameDesc')}</option>
+                            <option value="joinDate_desc">{t('customers.sortNewest')}</option>
+                            <option value="joinDate_asc">{t('customers.sortOldest')}</option>
                         </select>
                     </div>
                     <div className="toolbar-right">
                         <button className="action-button secondary">
                             <span className="material-symbols-outlined">download</span>
-                            Xuất CSV
+                            {t('common.exportCsv')}
                         </button>
                         <button className="action-button primary" onClick={() => handleOpenModal('add')}>
                              <span className="material-symbols-outlined">add</span>
-                            Thêm khách hàng
+                            {t('customers.addCustomer')}
                         </button>
                     </div>
                 </div>
@@ -140,11 +148,11 @@ export const Customers = () => {
                     <table className="employee-table">
                         <thead>
                             <tr>
-                                <th>Tên khách hàng</th>
-                                <th>Liên hệ</th>
-                                <th>Điểm tích lũy</th>
-                                <th>Trạng thái</th>
-                                <th>Hành động</th>
+                                <th>{t('customers.table.customerName')}</th>
+                                <th>{t('customers.table.contact')}</th>
+                                <th>{t('customers.table.points')}</th>
+                                <th>{t('customers.table.status')}</th>
+                                <th>{t('customers.table.actions')}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -165,17 +173,17 @@ export const Customers = () => {
                                             <span className="code">{cust.phone}</span>
                                         </div>
                                     </td>
-                                    <td>{cust.points.toLocaleString('vi-VN')}</td>
+                                    <td>{formatPoints(cust.points, false)}</td>
                                     <td>
-                                        <span className={`status-badge ${getStatusBadgeClass(cust.status)}`}>
-                                            {cust.status}
+                                        <span className={`status-badge ${getStatusBadgeClass(cust.statusKey)}`}>
+                                            {t(`status.${cust.statusKey}`)}
                                         </span>
                                     </td>
                                     <td className="table-actions">
-                                        <button onClick={() => handleOpenModal('edit', cust)} aria-label={`Sửa ${cust.name}`}>
+                                        <button onClick={() => handleOpenModal('edit', cust)} aria-label={t('aria.edit', { name: cust.name })}>
                                             <span className="material-symbols-outlined">edit</span>
                                         </button>
-                                        <button className="delete" onClick={() => handleOpenModal('delete', cust)} aria-label={`Xóa ${cust.name}`}>
+                                        <button className="delete" onClick={() => handleOpenModal('delete', cust)} aria-label={t('aria.delete', { name: cust.name })}>
                                             <span className="material-symbols-outlined">delete</span>
                                         </button>
                                     </td>
@@ -187,14 +195,17 @@ export const Customers = () => {
 
                 <div className="pagination-controls">
                     <div className="pagination-summary">
-                        Hiển thị {paginatedCustomers.length > 0 ? (currentPage - 1) * itemsPerPage + 1 : 0}-
-                        {Math.min(currentPage * itemsPerPage, filteredAndSortedCustomers.length)} trên {filteredAndSortedCustomers.length}
+                        {t('pagination.summary', {
+                            total: filteredAndSortedCustomers.length,
+                            start: paginatedCustomers.length > 0 ? (currentPage - 1) * itemsPerPage + 1 : 0,
+                            end: Math.min(currentPage * itemsPerPage, filteredAndSortedCustomers.length)
+                        })}
                     </div>
                     <div className="pagination-nav">
-                        <button onClick={() => setCurrentPage(1)} disabled={currentPage === 1}>« Đầu</button>
-                        <button onClick={() => setCurrentPage(p => Math.max(1, p - 1))} disabled={currentPage === 1}>‹ Trước</button>
-                         <button onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))} disabled={currentPage === totalPages}>Sau ›</button>
-                         <button onClick={() => setCurrentPage(totalPages)} disabled={currentPage === totalPages}>Cuối »</button>
+                        <button onClick={() => setCurrentPage(1)} disabled={currentPage === 1}>« {t('pagination.first')}</button>
+                        <button onClick={() => setCurrentPage(p => Math.max(1, p - 1))} disabled={currentPage === 1}>‹ {t('pagination.prev')}</button>
+                         <button onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))} disabled={currentPage === totalPages}>{t('pagination.next')} ›</button>
+                         <button onClick={() => setCurrentPage(totalPages)} disabled={currentPage === totalPages}>{t('pagination.last')} »</button>
                     </div>
                 </div>
             </div>
@@ -204,8 +215,8 @@ export const Customers = () => {
                     isOpen={isModalOpen} 
                     onClose={handleCloseModal}
                     title={
-                        modalMode === 'add' ? 'Thêm khách hàng mới' :
-                        modalMode === 'edit' ? 'Chỉnh sửa thông tin khách hàng' : 'Xác nhận xóa'
+                        modalMode === 'add' ? t('customers.modal.addTitle') :
+                        modalMode === 'edit' ? t('customers.modal.editTitle') : t('customers.modal.deleteTitle')
                     }
                  >
                     {modalMode === 'add' || modalMode === 'edit' ? (
@@ -216,10 +227,10 @@ export const Customers = () => {
                         />
                     ) : (
                         <div className="confirm-delete">
-                            <p>Bạn có chắc chắn muốn xóa khách hàng <strong>{selectedCustomer?.name}</strong>? Hành động này không thể hoàn tác.</p>
+                            <p>{t('customers.modal.deleteConfirm', { name: selectedCustomer?.name })}</p>
                             <div className="modal-footer">
-                                <button className="action-button secondary" onClick={handleCloseModal}>Hủy</button>
-                                <button className="action-button primary" style={{backgroundColor: 'var(--red)'}} onClick={handleDeleteCustomer}>Xóa</button>
+                                <button className="action-button secondary" onClick={handleCloseModal}>{t('common.cancel')}</button>
+                                <button className="action-button primary" style={{backgroundColor: 'var(--red)'}} onClick={handleDeleteCustomer}>{t('common.delete')}</button>
                             </div>
                         </div>
                     )}
